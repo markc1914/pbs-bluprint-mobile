@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Text,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,12 +17,17 @@ interface PortalWebViewProps {
   title: string;
 }
 
+// Mobile user agent to ensure responsive rendering
+const MOBILE_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
 export default function PortalWebView({ url, title }: PortalWebViewProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(url);
   const webViewRef = useRef<WebView>(null);
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
 
   const handleRefresh = () => {
     webViewRef.current?.reload();
@@ -41,8 +47,8 @@ export default function PortalWebView({ url, title }: PortalWebViewProps) {
 
   return (
     <View style={styles.container}>
-      {/* Navigation Bar */}
-      <View style={styles.navBar}>
+      {/* Navigation Bar - Compact in landscape */}
+      <View style={[styles.navBar, isLandscape && styles.navBarLandscape]}>
         <TouchableOpacity
           style={[styles.navButton, !canGoBack && styles.navButtonDisabled]}
           onPress={handleGoBack}
@@ -95,6 +101,8 @@ export default function PortalWebView({ url, title }: PortalWebViewProps) {
             setCanGoForward(navState.canGoForward);
             setCurrentUrl(navState.url);
           }}
+          // Mobile user agent for responsive rendering
+          userAgent={MOBILE_USER_AGENT}
           javaScriptEnabled={true}
           domStorageEnabled={true}
           startInLoadingState={true}
@@ -104,6 +112,16 @@ export default function PortalWebView({ url, title }: PortalWebViewProps) {
           thirdPartyCookiesEnabled={true}
           mediaPlaybackRequiresUserAction={false}
           allowsInlineMediaPlayback={true}
+          // Session and login persistence
+          incognito={false}
+          cacheEnabled={true}
+          cacheMode="LOAD_DEFAULT"
+          saveFormDataDisabled={false}
+          allowFileAccess={true}
+          mixedContentMode="compatibility"
+          // Auto-resize for orientation changes
+          automaticallyAdjustContentInsets={true}
+          contentInsetAdjustmentBehavior="automatic"
           renderLoading={() => (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="large" color={Colors.royalBlue} />
@@ -145,6 +163,9 @@ const styles = StyleSheet.create({
         elevation: 2,
       },
     }),
+  },
+  navBarLandscape: {
+    paddingVertical: 4,
   },
   navButton: {
     padding: 8,

@@ -39,6 +39,12 @@ export const Portals = {
     icon: 'people',
     description: 'Chapter Management Portal',
   },
+  memberTest: {
+    name: 'Test Portal',
+    url: 'https://members.phibetasigma1914.org/imisdev',
+    icon: 'construct',
+    description: 'Member Portal (Test)',
+  },
 };
 
 // Typography
