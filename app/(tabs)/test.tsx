@@ -6,6 +6,7 @@ export default function TestPortalScreen() {
     <PortalWebView
       url={Portals.memberTest.url}
       title={Portals.memberTest.description}
+      refreshOnFocus={true}
     />
   );
 }

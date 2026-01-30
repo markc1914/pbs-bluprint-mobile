@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,17 +10,19 @@ import {
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
 import { Colors } from '../constants/theme';
 
 interface PortalWebViewProps {
   url: string;
   title: string;
+  refreshOnFocus?: boolean;
 }
 
 // Mobile user agent to ensure responsive rendering
 const MOBILE_USER_AGENT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
-export default function PortalWebView({ url, title }: PortalWebViewProps) {
+export default function PortalWebView({ url, title, refreshOnFocus = false }: PortalWebViewProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
@@ -28,6 +30,19 @@ export default function PortalWebView({ url, title }: PortalWebViewProps) {
   const webViewRef = useRef<WebView>(null);
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
+  const isFirstLoad = useRef(true);
+
+  // Refresh the page when tab is focused (for testing/development)
+  useFocusEffect(
+    useCallback(() => {
+      if (refreshOnFocus && !isFirstLoad.current) {
+        // Clear cache and reload to get fresh styles
+        webViewRef.current?.clearCache?.(true);
+        webViewRef.current?.reload();
+      }
+      isFirstLoad.current = false;
+    }, [refreshOnFocus])
+  );
 
   const handleRefresh = () => {
     webViewRef.current?.reload();
